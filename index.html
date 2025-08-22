@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schema Generator - GovernmentService & SpecialAnnouncement</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        header p {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .schema-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .schema-selector h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .schema-select {
+            padding: 12px 20px;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            font-size: 16px;
+            background: white;
+            color: #2c3e50;
+            cursor: pointer;
+            min-width: 300px;
+        }
+
+        .schema-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .form-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-left: 4px solid #3498db;
+            padding-left: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-copy,
+        .btn-download {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-copy {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background-color: #229954;
+        }
+
+        .btn-download {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background-color: #c0392b;
+        }
+
+        .output-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .output-container h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+            padding-left: 15px;
+        }
+
+        .output-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: flex-end;
+        }
+
+        #schemaOutput {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            min-height: 200px;
+        }
+
+        #schemaOutput code {
+            color: #ecf0f1;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .output-header {
+                flex-direction: column;
+            }
+            
+            header h1 {
+                font-size: 2em;
+            }
+
+            .schema-select {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Schema.org Generator</h1>
+            <p>Generate JSON-LD structured data for GovernmentService and SpecialAnnouncement</p>
+        </header>
+
+        <div class="schema-selector">
+            <h2>Select Schema Type</h2>
+            <select id="schemaTypeSelect" class="schema-select">
+                <option value="">Choose a schema type...</option>
+                <option value="government">GovernmentService</option>
+                <option value="announcement">SpecialAnnouncement</option>
+            </select>
+        </div>
+
+        <!-- GovernmentService Form -->
+        <div id="governmentForm" class="form-container">
+            <form id="governmentServiceForm">
+                <section class="form-section">
+                    <h2>Basic Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="govName">Service Name <span class="required">*</span></label>
+                        <input type="text" id="govName" name="name" required placeholder="e.g., Veterans Affairs Emergency Mental Health">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govDescription">Description</label>
+                        <textarea id="govDescription" name="description" placeholder="Brief description of the service"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govServiceType">Service Type</label>
+                        <input type="text" id="govServiceType" name="serviceType" placeholder="e.g., Veterans Benefits, Emergency Relief">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govUrl">Service URL</label>
+                        <input type="url" id="govUrl" name="url" placeholder="https://www.agency.gov/service">
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2>Service Operator</h2>
+                    
+                    <div class="form-group">
+                        <label for="govOperatorName">Organization Name</label>
+                        <input type="text" id="govOperatorName" name="operatorName" placeholder="e.g., US Department of Veterans Affairs">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govOperatorUrl">Organization URL</label>
+                        <input type="url" id="govOperatorUrl" name="operatorUrl" placeholder="https://www.va.gov">
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2>Service Details</h2>
+                    
+                    <div class="form-group">
+                        <label for="govAreaServed">Area Served</label>
+                        <input type="text" id="govAreaServed" name="areaServed" placeholder="e.g., Massachusetts, United States">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govAudience">Target Audience</label>
+                        <input type="text" id="govAudience" name="audience" placeholder="e.g., Veterans, Small Businesses">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govHours">Hours Available</label>
+                        <input type="text" id="govHours" name="hoursAvailable" placeholder="e.g., Mo-Fr 09:00-17:00">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govTelephone">Phone Number</label>
+                        <input type="tel" id="govTelephone" name="telephone" placeholder="e.g., +1-800-273-8255">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="govEmail">Email</label>
+                        <input type="email" id="govEmail" name="email" placeholder="contact@agency.gov">
+                    </div>
+                </section>
+            </form>
+        </div>
+
+        <!-- SpecialAnnouncement Form -->
+        <div id="announcementForm" class="form-container">
+            <form id="specialAnnouncementForm">
+                <section class="form-section">
+                    <h2>Basic Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="annName">Announcement Title <span class="required">*</span></label>
+                        <input type="text" id="annName" name="name" required placeholder="e.g., COVID-19 Health Guidelines Update">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annText">Announcement Text <span class="required">*</span></label>
+                        <textarea id="annText" name="text" required placeholder="Full text of the announcement..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annCategory">Category <span class="required">*</span></label>
+                        <select id="annCategory" name="category" required>
+                            <option value="">Select category</option>
+                            <option value="https://www.wikidata.org/wiki/Q81068910">COVID-19</option>
+                            <option value="https://www.wikidata.org/wiki/Q1656682">Emergency</option>
+                            <option value="https://www.wikidata.org/wiki/Q7895508">Public Health</option>
+                            <option value="https://www.wikidata.org/wiki/Q2920972">Safety</option>
+                            <option value="https://www.wikidata.org/wiki/Q1785071">Weather</option>
+                            <option value="https://www.wikidata.org/wiki/Q2738074">Transport</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annUrl">Announcement URL</label>
+                        <input type="url" id="annUrl" name="url" placeholder="https://example.gov/announcement">
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2>Dates & Details</h2>
+                    
+                    <div class="form-group">
+                        <label for="annDatePosted">Date Posted</label>
+                        <input type="datetime-local" id="annDatePosted" name="datePosted">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annExpires">Expires</label>
+                        <input type="datetime-local" id="annExpires" name="expires">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annSpatialCoverage">Geographic Coverage</label>
+                        <input type="text" id="annSpatialCoverage" name="spatialCoverage" placeholder="e.g., New York State, United States">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annSourceOrg">Source Organization</label>
+                        <input type="text" id="annSourceOrg" name="sourceOrganization" placeholder="Department of Health">
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2>Additional Details</h2>
+                    
+                    <div class="form-group">
+                        <label for="annQuarantineGuidelines">Quarantine Guidelines</label>
+                        <textarea id="annQuarantineGuidelines" name="quarantineGuidelines" placeholder="Specific quarantine or isolation guidelines..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annTravelBans">Travel Bans</label>
+                        <textarea id="annTravelBans" name="travelBans" placeholder="Travel restrictions or bans..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="annSchoolClosuresInfo">School Closures Info</label>
+                        <textarea id="annSchoolClosuresInfo" name="schoolClosuresInfo" placeholder="Information about school closures..."></textarea>
+                    </div>
+                </section>
+            </form>
+        </div>
+
+        <div class="button-group" id="actionButtons" style="display: none;">
+            <button type="button" id="generateSchema" class="btn-primary">Generate Schema</button>
+            <button type="button" id="clearForm" class="btn-secondary">Clear Form</button>
+        </div>
+
+        <div class="output-container">
+            <h2>Generated JSON-LD Schema</h2>
+            <div class="output-header">
+                <button type="button" id="copySchema" class="btn-copy">Copy to Clipboard</button>
+                <button type="button" id="downloadSchema" class="btn-download">Download JSON</button>
+            </div>
+            <pre id="schemaOutput"><code>// Select a schema type and fill out the form to generate JSON-LD markup</code></pre>
+        </div>
+    </div>
+
+    <script>
+        class SchemaGenerator {
+            constructor() {
+                this.schemaTypeSelect = document.getElementById('schemaTypeSelect');
+                this.governmentForm = document.getElementById('governmentForm');
+                this.announcementForm = document.getElementById('announcementForm');
+                this.actionButtons = document.getElementById('actionButtons');
+                this.output = document.getElementById('schemaOutput');
+                this.generateBtn = document.getElementById('generateSchema');
+                this.clearBtn = document.getElementById('clearForm');
+                this.copyBtn = document.getElementById('copySchema');
+                this.downloadBtn = document.getElementById('downloadSchema');
+                
+                this.currentSchemaType = null;
+                
+                this.initEventListeners();
+                this.showInitialMessage();
+            }
+
+            initEventListeners() {
+                this.schemaTypeSelect.addEventListener('change', (e) => this.handleSchemaTypeChange(e.target.value));
+                this.generateBtn.addEventListener('click', () => this.generateSchema());
+                this.clearBtn.addEventListener('click', () => this.clearForm());
+                this.copyBtn.addEventListener('click', () => this.copyToClipboard());
+                this.downloadBtn.addEventListener('click', () => this.downloadSchema());
+            }
+
+            handleSchemaTypeChange(schemaType) {
+                this.currentSchemaType = schemaType;
+                
+                // Hide all forms
+                this.governmentForm.classList.remove('active');
+                this.announcementForm.classList.remove('active');
+                
+                // Show selected form
+                if (schemaType === 'government') {
+                    this.governmentForm.classList.add('active');
+                    this.actionButtons.style.display = 'flex';
+                } else if (schemaType === 'announcement') {
+                    this.announcementForm.classList.add('active');
+                    this.actionButtons.style.display = 'flex';
+                } else {
+                    this.actionButtons.style.display = 'none';
+                }
+                
+                this.showInitialMessage();
+                this.removeMessages();
+            }
+
+            showInitialMessage() {
+                if (this.currentSchemaType) {
+                    this.output.innerHTML = `<code>// Fill out the ${this.currentSchemaType === 'government' ? 'GovernmentService' : 'SpecialAnnouncement'} form above and click "Generate Schema" to create your JSON-LD markup</code>`;
+                } else {
+                    this.output.innerHTML = '<code>// Select a schema type and fill out the form to generate JSON-LD markup</code>';
+                }
+            }
+
+            generateSchema() {
+                if (!this.currentSchemaType) {
+                    this.showError('Please select a schema type first');
+                    return;
+                }
+
+                let schema;
+                let formData;
+
+                if (this.currentSchemaType === 'government') {
+                    formData = this.getFormData('governmentServiceForm');
+                    schema = this.buildGovernmentServiceSchema(formData);
+                } else if (this.currentSchemaType === 'announcement') {
+                    formData = this.getFormData('specialAnnouncementForm');
+                    schema = this.buildSpecialAnnouncementSchema(formData);
+                }
+
+                if (schema) {
+                    const jsonOutput = JSON.stringify(schema, null, 2);
+                    this.output.innerHTML = `<code>${this.escapeHtml(jsonOutput)}</code>`;
+                    this.showSuccess('Schema generated successfully!');
+                }
+            }
+
+            getFormData(formId) {
+                const form = document.getElementById(formId);
+                const formData = new FormData(form);
+                const data = {};
+                
+                for (let [key, value] of formData.entries()) {
+                    if (value.trim()) {
+                        data[key] = value.trim();
+                    }
+                }
+                
+                return data;
+            }
+
+            buildGovernmentServiceSchema(data) {
+                if (!data.name) {
+                    this.showError('Service name is required');
+                    return null;
+                }
+
+                const schema = {
+                    "@context": "https://schema.org",
+                    "@type": "GovernmentService"
+                };
+
+                // Basic properties
+                if (data.name) schema.name = data.name;
+                if (data.description) schema.description = data.description;
+                if (data.serviceType) schema.serviceType = data.serviceType;
+                if (data.url) schema.url = data.url;
+                if (data.telephone) schema.telephone = data.telephone;
+                if (data.email) schema.email = data.email;
+                if (data.hoursAvailable) schema.hoursAvailable = data.hoursAvailable;
+
+                // Service Operator
+                if (data.operatorName || data.operatorUrl) {
+                    schema.serviceOperator = {
+                        "@type": "GovernmentOrganization"
+                    };
+                    if (data.operatorName) schema.serviceOperator.name = data.operatorName;
+                    if (data.operatorUrl) schema.serviceOperator.url = data.operatorUrl;
+                }
+
+                // Area Served
+                if (data.areaServed) {
+                    schema.areaServed = {
+                        "@type": "AdministrativeArea",
+                        "name": data.areaServed
+                    };
+                }
+
+                // Audience
+                if (data.audience) {
+                    schema.audience = {
+                        "@type": "Audience",
+                        "name": data.audience
+                    };
+                }
+
+                return schema;
+            }
+
+            buildSpecialAnnouncementSchema(data) {
+                if (!data.name || !data.text || !data.category) {
+                    this.showError('Announcement title, text, and category are required');
+                    return null;
+                }
+
+                const schema = {
+                    "@context": "https://schema.org",
+                    "@type": "SpecialAnnouncement"
+                };
+
+                // Required properties
+                schema.name = data.name;
+                schema.text = data.text;
+                schema.category = data.category;
+
+                // Optional properties
+                if (data.url) schema.url = data.url;
+                if (data.datePosted) schema.datePosted = data.datePosted;
+                if (data.expires) schema.expires = data.expires;
+
+                // Spatial Coverage
+                if (data.spatialCoverage) {
+                    schema.spatialCoverage = {
+                        "@type": "Place",
+                        "name": data.spatialCoverage
+                    };
+                }
+
+                // Source Organization
+                if (data.sourceOrganization) {
+                    schema.sourceOrganization = {
+                        "@type": "GovernmentOrganization",
+                        "name": data.sourceOrganization
+                    };
+                }
+
+                // Special announcement specific properties
+                if (data.quarantineGuidelines) schema.quarantineGuidelines = data.quarantineGuidelines;
+                if (data.travelBans) schema.travelBans = data.travelBans;
+                if (data.schoolClosuresInfo) schema.schoolClosuresInfo = data.schoolClosuresInfo;
+
+                return schema;
+            }
+
+            clearForm() {
+                if (this.currentSchemaType === 'government') {
+                    document.getElementById('governmentServiceForm').reset();
+                } else if (this.currentSchemaType === 'announcement') {
+                    document.getElementById('specialAnnouncementForm').reset();
+                }
+                
+                this.showInitialMessage();
+                this.removeMessages();
+            }
+
+            async copyToClipboard() {
+                const schemaText = this.output.textContent;
+                
+                if (schemaText.includes('Select a schema type') || schemaText.includes('Fill out the form')) {
+                    this.showError('No schema to copy. Please generate a schema first.');
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(schemaText);
+                    this.showSuccess('Schema copied to clipboard!');
+                } catch (err) {
+                    this.fallbackCopyToClipboard(schemaText);
+                }
+            }
+
+            fallbackCopyToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    this.showSuccess('Schema copied to clipboard!');
+                } catch (err) {
+                    this.showError('Failed to copy to clipboard');
+                }
+                
+                document.body.removeChild(textArea);
+            }
+
+            downloadSchema() {
+                const schemaText = this.output.textContent;
+                
+                if (schemaText.includes('Select a schema type') || schemaText.includes('Fill out the form')) {
+                    this.showError('No schema to download. Please generate a schema first.');
+                    return;
+                }
+
+                const filename = this.currentSchemaType === 'government' 
+                    ? 'government-service-schema.json' 
+                    : 'special-announcement-schema.json';
+
+                const blob = new Blob([schemaText], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                this.showSuccess('Schema downloaded successfully!');
+            }
+
+            showSuccess(message) {
+                this.removeMessages();
+                const successDiv = document.createElement('div');
+                successDiv.className = 'success-message';
+                successDiv.textContent = message;
+                this.output.parentNode.insertBefore(successDiv, this.output);
+                
+                setTimeout(() => this.removeMessages(), 3000);
+            }
+
+            showError(message) {
+                this.removeMessages();
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.textContent = message;
+                this.output.parentNode.insertBefore(errorDiv, this.output);
+                
+                setTimeout(() => this.removeMessages(), 5000);
+            }
+
+            removeMessages() {
+                const messages = document.querySelectorAll('.success-message, .error-message');
+                messages.forEach(msg => msg.remove());
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize the generator when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new SchemaGenerator();
+        });
+    </script>
+</body>
+</html>
